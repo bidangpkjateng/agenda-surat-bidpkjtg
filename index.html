@@ -469,7 +469,7 @@ function renderRekap(){
  if(RK.n!==DATA.length){
   RK.n=DATA.length;var ys=[];
   DATA.forEach(function(r){[r.t,r.p].forEach(function(x){if(x&&ys.indexOf(x.slice(0,4))<0)ys.push(x.slice(0,4))})});
-  ys.sort().reverse();
+  var cy=String(T.getFullYear());if(ys.indexOf(cy)<0)ys.push(cy);ys.sort().reverse();if(!RK.u)RK.per=cy;
   var po=[["all","Semua data"]].concat(ys.map(function(y){return[y,y]})).concat([["range","Rentang tanggal"]]);
   $("p4").innerHTML='<div class="rkc">'+rkSel("rk-per","Periode",po,RK.per)+rkSel("rk-jn","Jenis surat",[["","Masuk dan keluar"],["masuk","Masuk"],["keluar","Keluar"]],RK.jn)+rkSel("rk-gr","Kelompok",[["k","Kategori"],["p","Personel"]],RK.gr)+rkSel("rk-dt","Dasar tanggal",[["t","Tgl masuk / keluar"],["p","Tgl pelaksanaan"]],RK.dt)+'<label id="rk-r">Dari<input type="date" id="rk-d"></label><label id="rk-r2">Sampai<input type="date" id="rk-s"></label></div><div id="rkout"></div>';
  }
@@ -516,7 +516,7 @@ function rkDraw(){
  '<div class="rkg"><h3>Rekap per tahun</h3><table class="rky"><thead><tr><th>Tahun</th><th>Masuk</th><th>Keluar</th><th>Total</th></tr></thead><tbody>'+yr+'<tr class="rkz"><td>Semua</td><td>'+tm2+'</td><td>'+tk+'</td><td><b>'+(tm2+tk)+'</b></td></tr></tbody></table><p class="rkq">Rekap tetap, tidak terpengaruh pengaturan di atas.'+(ndt?' '+ndt+' surat tanpa tanggal tidak dihitung.':'')+'</p></div></div>'}
 $("p4").addEventListener("change",function(e){
  var i=e.target.id,v=e.target.value;
- if(i==="rk-per")RK.per=v;else if(i==="rk-jn")RK.jn=v;else if(i==="rk-gr")RK.gr=v;else if(i==="rk-dt")RK.dt=v;else if(i==="rk-d")RK.d=v;else if(i==="rk-s")RK.s=v;else return;
+ if(i==="rk-per"){RK.per=v;RK.u=1}else if(i==="rk-jn")RK.jn=v;else if(i==="rk-gr")RK.gr=v;else if(i==="rk-dt")RK.dt=v;else if(i==="rk-d")RK.d=v;else if(i==="rk-s")RK.s=v;else return;
  rkDraw()});
 function pelNew(sl){
  var g={},no=[],ps=sel();
