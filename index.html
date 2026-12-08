@@ -184,6 +184,12 @@ thead th{position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--tabh,46px
 .rky tr{display:table-row;background:none;border:0;border-radius:0;margin:0;padding:0}
 .rky th,.rky td{display:table-cell;width:auto;padding:6px 4px;font-size:13px;border:1px solid var(--line);text-align:center}
 }
+.cf{display:flex;justify-content:space-between;align-items:center;gap:4px;margin-top:auto}
+.gd{all:unset;box-sizing:border-box;cursor:pointer;font-size:10.5px;font-weight:600;color:var(--pri);padding:1px 6px;border:1px solid var(--pri);border-radius:4px;white-space:nowrap;line-height:1.3}
+.gd:hover{background:var(--pri);color:var(--pri-ink)}
+.gd:focus-visible{outline:2px solid var(--ink)}
+#cdet,#ccal{scroll-margin-top:calc(var(--tabh,46px) + env(safe-area-inset-top,0px) + 10px)}
+@media (max-width:760px){.gt{display:none}}
 </style>
 </head>
 <body>
@@ -512,37 +518,47 @@ $("p4").addEventListener("change",function(e){
  var i=e.target.id,v=e.target.value;
  if(i==="rk-per")RK.per=v;else if(i==="rk-jn")RK.jn=v;else if(i==="rk-gr")RK.gr=v;else if(i==="rk-dt")RK.dt=v;else if(i==="rk-d")RK.d=v;else if(i==="rk-s")RK.s=v;else return;
  rkDraw()});
- function renderCal(){
+function pelNew(sl){
+ var g={},no=[],ps=sel();
+ sl.forEach(function(e){if(e.dis.length)e.dis.forEach(function(nm){if(!ps.length||ps.indexOf(nm)>=0)(g[nm]=g[nm]||[]).push(e)});else no.push(e)});
+ function blk(t,s,c,a){var v=c==null?"":"var(--k"+c+")";return'<div class="pb"'+(v?' style="border-left:6px solid '+v+'"':'')+'><h4'+(v?' style="color:'+v+'"':'')+'>'+esc(t)+' <small>· '+s+'</small></h4><div class="inv">'+a.map(function(e){return dayCard(e)}).join("")+'</div></div>'}
+ var h='<div class="pl">'+Object.keys(g).sort().map(function(nm){return blk(nm,g[nm].length+" tugas",typeof pci==="function"?pci(nm):0,g[nm])}).join("");
+ if(no.length&&!ps.length)h+=blk("Tanpa penugasan",no.length+" acara",null,no);
+ return h+'</div>'}
+function renderCal(){
  var y=st.cy,m=st.cm,by={},n=0,h="",cv=st.cv||"k";
  evf("p").forEach(function(r){if(r.p)r.dates.forEach(function(kk){(by[kk]=by[kk]||[]).push(r)})});
  var lead=(new Date(y,m,1).getDay()+6)%7,dim=new Date(y,m+1,0).getDate(),tot=Math.ceil((lead+dim)/7)*7;
  ["Sen","Sel","Rab","Kam","Jum","Sab","Min"].forEach(function(w){h+='<div class="cw">'+w+'</div>'});
  for(var c=0;c<tot;c++){
-  var d=new Date(y,m,1-lead+c),k=iso(d),ev=by[k]||[],out=d.getMonth()!==m,it=[],pn=0,seen={};
+  var d=new Date(y,m,1-lead+c),k=iso(d),ev=by[k]||[],out=d.getMonth()!==m,it=[],pn=0,seen={},mo="";
   if(!out)n+=ev.length;
   if(cv==="p"){ev.forEach(function(e){e.dis.forEach(function(nm){if(sel().length&&sel().indexOf(nm)<0)return;it.push({e:e,n:nm,t:nm+" - "+abbr(e)});if(!seen[nm]){seen[nm]=1;pn++}})});it.sort(function(a,b){return a.t<b.t?-1:a.t>b.t?1:0})}
   var cnt=cv==="p"?pn:ev.length,lb=cv==="p"?pn+" org":ev.length;
   h+='<div class="cc'+(out?" x":"")+(k===iso(T)?" t":"")+(k===st.sel?" s":"")+(cnt>=3?" f":ev.length?" a":"")+'"><button class="dn" type="button" data-d="'+k+'" aria-label="'+esc(fdl(k))+', '+(ev.length?ev.length+' acara':'kosong')+'">'+d.getDate()+(ev.length?'<small>'+(cnt>=3?'Penuh · ':'')+lb+'</small>':'')+'</button>';
   if(cv==="p"){
-   it.slice(0,4).forEach(function(x){h+='<button class="ev pp" type="button" style="'+pcol(x.n)+'" data-e="'+x.e.id+'" aria-label="'+esc(x.t)+'">'+esc(x.t)+'</button>'});
-   if(it.length>4)h+='<button class="ev mo" type="button" data-d="'+k+'">+'+(it.length-4)+' lagi</button>';
-   if(ev.length&&!it.length)h+='<button class="ev mo" type="button" data-d="'+k+'">'+ev.length+' acara</button>';
+   it.slice(0,4).forEach(function(x){h+='<button class="ev pp" type="button" style="'+(typeof pcol==="function"?pcol(x.n):"")+'" data-e="'+x.e.id+'" aria-label="'+esc(x.t)+'">'+esc(x.t)+'</button>'});
+   mo=it.length>4?'<button class="ev mo" type="button" data-d="'+k+'">+'+(it.length-4)+' lagi</button>':(ev.length&&!it.length?'<button class="ev mo" type="button" data-d="'+k+'">'+ev.length+' acara</button>':"");
   }else{
    ev.slice(0,3).forEach(function(r){h+='<button class="ev '+(r.j==="masuk"?"in":"out")+'" type="button" data-e="'+r.id+'" aria-label="'+esc(r.i)+'">'+esc((r.jam?r.jam.slice(0,5)+' ':'')+r.i+(r.hr>1?' (hari '+hk(r,k)+'/'+r.hr+')':''))+'</button>'});
-   if(ev.length>3)h+='<button class="ev mo" type="button" data-d="'+k+'">+'+(ev.length-3)+' lagi</button>';
+   mo=ev.length>3?'<button class="ev mo" type="button" data-d="'+k+'">+'+(ev.length-3)+' lagi</button>':"";
   }
+  if(ev.length)h+='<div class="cf"><span>'+mo+'</span><button class="gd" type="button" data-g="'+k+'" aria-label="Lihat detail '+esc(fdl(k))+'"><span class="gt">Detail </span>↓</button></div>';
   h+='</div>';
  }
  var sl=by[st.sel]||[];
  $("cnt").textContent=n+" acara pada "+BLN[m]+" "+y;
- $("p3").innerHTML='<div class="cn"><button class="tbtn" type="button" data-nav="-1" aria-label="Bulan sebelumnya" style="color:var(--pri)">◀</button><h2 aria-live="polite">'+BLN[m]+' '+y+'</h2><button class="tbtn" type="button" data-nav="1" aria-label="Bulan berikutnya" style="color:var(--pri)">▶</button><button class="tbtn" type="button" data-nav="t" style="color:var(--pri)">Bulan ini</button><span style="flex:1"></span><button class="tbtn'+(cv==="k"?" on":"")+'" type="button" data-v="k" style="color:var(--pri)">Kegiatan</button><button class="tbtn'+(cv==="p"?" on":"")+'" type="button" data-v="p" style="color:var(--pri)">Personel</button></div>'+
+ $("p3").innerHTML='<div class="cn" id="ccal"><button class="tbtn" type="button" data-nav="-1" aria-label="Bulan sebelumnya" style="color:var(--pri)">◀</button><h2 aria-live="polite">'+BLN[m]+' '+y+'</h2><button class="tbtn" type="button" data-nav="1" aria-label="Bulan berikutnya" style="color:var(--pri)">▶</button><button class="tbtn" type="button" data-nav="t" style="color:var(--pri)">Bulan ini</button><span style="flex:1"></span><button class="tbtn'+(cv==="k"?" on":"")+'" type="button" data-v="k" style="color:var(--pri)">Kegiatan</button><button class="tbtn'+(cv==="p"?" on":"")+'" type="button" data-v="p" style="color:var(--pri)">Personel</button></div>'+
  '<div class="cal">'+h+'</div>'+
  '<div class="lg"><span><i></i>Kosong</span><span><i style="background:var(--inbg)"></i>Ada acara (1–2)</span><span><i style="background:var(--warnbg);border-color:var(--warn)"></i>Penuh (3+)</span><span><i style="background:var(--pri)"></i>Surat masuk</span><span><i style="background:var(--out)"></i>Surat keluar</span></div>'+
- '<h3 style="margin:0 0 8px">'+esc(fdl(st.sel))+(sl.length?' · '+sl.length+' acara':'')+'</h3>'+
- (sl.length?(cv==="p"?pelList(sl):'<div class="inv">'+sl.map(function(r){return dayCard(r)}).join("")+'</div>'):'<div class="mut">Tidak ada acara. Tanggal ini masih kosong.</div>');
- if(st.rf){var f=$("p3").querySelector(st.rf);if(f)f.focus();st.rf=null}
+ '<h3 id="cdet" tabindex="-1" style="margin:0 0 8px">'+esc(fdl(st.sel))+(sl.length?' · '+sl.length+' acara':'')+' <button class="gd" type="button" data-up="1" style="margin-left:8px">↑ Kembali ke kalender</button></h3>'+
+ (sl.length?(cv==="p"?pelNew(sl):'<div class="inv">'+sl.map(function(r){return dayCard(r)}).join("")+'</div>'):'<div class="mut">Tidak ada acara. Tanggal ini masih kosong.</div>');
+ if(st.go){st.go=0;var t=$("cdet");t.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth",block:"start"});t.focus({preventScroll:true})}
+ else if(st.rf){var f=$("p3").querySelector(st.rf);if(f)f.focus();st.rf=null}
 }
 $("p3").addEventListener("click",function(e){
+ var gb=e.target.closest("[data-g]");if(gb){st.sel=gb.dataset.g;st.rf=null;st.go=1;renderCal();return}
+ var ub=e.target.closest("[data-up]");if(ub){$("ccal").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth",block:"start"});var f0=$("p3").querySelector("[data-nav]");if(f0)f0.focus({preventScroll:true});return}
  var vb=e.target.closest("[data-v]");if(vb){st.cv=vb.dataset.v;st.rf='[data-v="'+st.cv+'"]';renderCal();return}
  var nv=e.target.closest("[data-nav]");
  if(nv){var a=nv.dataset.nav;
