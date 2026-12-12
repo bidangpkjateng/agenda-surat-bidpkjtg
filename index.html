@@ -356,7 +356,7 @@ function parseDs(r){
 }
 DATA.forEach(function(r){r.pa=parseDs(r);r.mt=r.j==="masuk"&&!r.dis.length});
 var st={tab:1,key:"t",dir:-1};
-var COLS=[["t","Tgl masuk / keluar"],["no","Nomor surat"],["a","Asal / Tujuan"],["k","Kategori"],["i","Isi surat"],["p","Pelaksanaan"],["lok","Lokasi"],["dis","Disposisi kepada"],["l","Surat"],["pt","Pelaksana tugas"],["nd","Nota dinas"],["dok","Dok."]];
+var COLS=[["t","Tgl masuk / keluar"],["no","Nomor surat"],["a","Asal / Tujuan"],["k","Kategori"],["i","Isi surat"],["p","Pelaksanaan"],["lok","Lokasi"],["dis","Disposisi kepada"],["l","Surat"],["pt","Pelaksana tugas"],["nd","Nota dinas"],["dok","Foto"]];
 function val(r,k){if(k==="dis")return r.dis.join(", ");if(k==="pt")return r.pt.join(", ");if(k==="l"||k==="nd"||k==="dok")return safe(r[k])?"ada":"";return r[k]||""}
 // init controls
 function fillFilters(){var cats=[],pen=[];
