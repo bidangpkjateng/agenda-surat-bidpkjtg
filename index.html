@@ -193,10 +193,10 @@ thead th{position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--hh,64px) 
 @media (max-width:760px){header{position:static}}
 .ic{display:inline-block;background:var(--pri);color:var(--pri-ink);text-decoration:none;border-radius:5px;padding:2px 7px;font-size:11px;font-weight:600;line-height:1.4;white-space:nowrap}
 .ic:hover{opacity:.88}
-.dz{border:2px dashed var(--line);border-radius:8px;padding:10px;text-align:center;background:var(--bg);cursor:pointer;font-size:12px;color:var(--mut);transition:border-color .15s,background .15s}
+.dz{display:block;width:100%;box-sizing:border-box;border:2px dashed var(--line);border-radius:8px;padding:14px 12px;text-align:center;background:var(--bg);cursor:pointer;font-size:12px;color:var(--mut);transition:border-color .15s,background .15s}
 .dz:hover,.dz.ov2{border-color:var(--pri);background:var(--inbg);color:var(--ink)}
 .dz input{display:none}
-.flist{display:flex;flex-direction:column;gap:4px;margin-top:6px}
+.flist{display:flex;flex-direction:column;gap:4px}
 .fitem{display:flex;align-items:center;justify-content:space-between;gap:6px;background:var(--surf);border:1px solid var(--line);border-radius:5px;padding:4px 8px;font-size:11.5px}
 .fitem span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .fdel{all:unset;cursor:pointer;color:var(--warn);font-weight:700;padding:0 4px}
@@ -204,7 +204,7 @@ thead th{position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--hh,64px) 
 .prog b{display:block;height:100%;background:var(--pri);transition:width .2s}
 .diff{display:inline-block;font-size:10px;font-weight:700;color:var(--warn);background:var(--warnbg);border-radius:4px;padding:0 5px;margin-left:2px;vertical-align:middle}
 .fm{display:flex;flex-direction:column;gap:10px;margin-top:8px}
-.fm label.fl{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--mut)}
+.fm .fl{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--mut)}
 .fm input[type="text"],.fm input[type="url"],.fm input[type="password"],.fm select{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:7px 9px;color:var(--ink);width:100%;box-sizing:border-box}
 .chklist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 8px;max-height:190px;overflow:auto;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--bg)}
 .chklist label{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--ink);cursor:pointer}
@@ -710,11 +710,11 @@ function openForm(r,ev,fromEv,onBack){
  '<form class="fm" id="lfm" onsubmit="return false">'+
  '<label class="fl">Nama pengisi *<select id="f-act" required>'+opts+'</select></label>'+
  '<label class="fl">PIN bersama *<input type="password" id="f-pin" inputmode="numeric" value="'+esc(savedPin)+'" placeholder="Masukkan PIN" required></label>'+
- '<div class="fl" style="font-size:12px;color:var(--mut)">Pelaksana tugas yang berangkat'+(!r.pt.length&&r.dis.length?' (otomatis dari Disposisi, silakan sesuaikan)':'')+'<div class="chklist" id="f-pt">'+chks+'</div></div>'+
+ '<div class="fl"><span>Pelaksana tugas yang berangkat'+(!r.pt.length&&r.dis.length?' (otomatis dari Disposisi, silakan sesuaikan)':'')+'</span><div class="chklist" id="f-pt">'+chks+'</div></div>'+
  '<label class="fl">Nama tambahan lain (opsional, pisah koma)<input type="text" id="f-ptx" placeholder="Jika belum ada di daftar"></label>'+
- '<div class="fl" style="font-size:12px;color:var(--mut)">Nota Dinas (1 PDF, maks 10 MB)'+(safe(r.nd)?' · <a href="'+esc(safe(r.nd))+'" target="_blank" rel="noopener noreferrer">Lihat yang ada</a> (upload baru menggantikan PDF lama)':'')+
+ '<div class="fl"><span>Nota Dinas (1 PDF, maks 10 MB)'+(safe(r.nd)?' · <a href="'+esc(safe(r.nd))+'" target="_blank" rel="noopener noreferrer">Lihat yang ada</a> (upload baru menggantikan PDF lama)':'')+'</span>'+
  '<label class="dz" id="dz-nd">Seret PDF ke sini atau klik untuk memilih<input type="file" id="in-nd" accept="application/pdf,.pdf"></label><div class="flist" id="fl-nd"></div></div>'+
- '<div class="fl" style="font-size:12px;color:var(--mut)">Dokumentasi (maks 5 foto, otomatis dikecilkan)'+(safe(r.dok)?' · <a href="'+esc(safe(r.dok))+'" target="_blank" rel="noopener noreferrer">Lihat yang ada</a>':'')+
+ '<div class="fl"><span>Dokumentasi (maks 5 foto, otomatis dikecilkan)'+(safe(r.dok)?' · <a href="'+esc(safe(r.dok))+'" target="_blank" rel="noopener noreferrer">Lihat yang ada</a>':'')+'</span>'+
  '<label class="dz" id="dz-dok">Seret hingga 5 foto ke sini atau klik / kamera<input type="file" id="in-dok" accept="image/*" multiple></label><div class="flist" id="fl-dok"></div></div>'+
  (multi?'<label style="display:flex;align-items:center;gap:6px;font-size:12.5px;cursor:pointer"><input type="checkbox" id="f-all"'+(fromEv?' checked':'')+'> Terapkan untuk semua '+ev.rows.length+' surat dalam acara ini</label>':'')+
  '<div id="f-msg"></div>'+
