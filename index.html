@@ -191,8 +191,17 @@ thead th{position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--hh,64px) 
 #cdet,#ccal{scroll-margin-top:calc(var(--hh,64px) + var(--tabh,46px) + env(safe-area-inset-top,0px) + 10px)}
 @media (max-width:760px){.gt{display:none}}
 @media (max-width:760px){header{position:static}}
-.ic{display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:24px;padding:0 6px;border-radius:6px;background:var(--inbg);color:var(--pri);border:1px solid var(--pri);text-decoration:none;font-weight:700;font-size:13px;line-height:1}
-.ic:hover{background:var(--pri);color:var(--pri-ink)}
+.ic{display:inline-block;background:var(--pri);color:var(--pri-ink);text-decoration:none;border-radius:5px;padding:2px 7px;font-size:11px;font-weight:600;line-height:1.4;white-space:nowrap}
+.ic:hover{opacity:.88}
+.dz{border:2px dashed var(--line);border-radius:8px;padding:10px;text-align:center;background:var(--bg);cursor:pointer;font-size:12px;color:var(--mut);transition:border-color .15s,background .15s}
+.dz:hover,.dz.ov2{border-color:var(--pri);background:var(--inbg);color:var(--ink)}
+.dz input{display:none}
+.flist{display:flex;flex-direction:column;gap:4px;margin-top:6px}
+.fitem{display:flex;align-items:center;justify-content:space-between;gap:6px;background:var(--surf);border:1px solid var(--line);border-radius:5px;padding:4px 8px;font-size:11.5px}
+.fitem span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fdel{all:unset;cursor:pointer;color:var(--warn);font-weight:700;padding:0 4px}
+.prog{height:6px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:4px}
+.prog b{display:block;height:100%;background:var(--pri);transition:width .2s}
 .diff{display:inline-block;font-size:10px;font-weight:700;color:var(--warn);background:var(--warnbg);border-radius:4px;padding:0 5px;margin-left:2px;vertical-align:middle}
 .fm{display:flex;flex-direction:column;gap:10px;margin-top:8px}
 .fm label.fl{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--mut)}
@@ -237,7 +246,7 @@ thead th{position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--hh,64px) 
 <div id="p1" role="tabpanel" aria-labelledby="t1">
 <div class="msort"><select id="ms" aria-label="Urutkan"></select><button class="tbtn" id="md" type="button" style="color:var(--pri)">↓</button></div>
 <div class="wrap"><table>
-<colgroup><col style="width:6%"><col style="width:9%"><col style="width:10%"><col style="width:7%"><col style="width:15%"><col style="width:9%"><col style="width:8%"><col style="width:8%"><col style="width:5%"><col style="width:8%"><col style="width:7.5%"><col style="width:7.5%"></colgroup>
+<colgroup><col style="width:6%"><col style="width:8.5%"><col style="width:10%"><col style="width:7%"><col style="width:15%"><col style="width:9%"><col style="width:8%"><col style="width:8%"><col style="width:5.5%"><col style="width:8%"><col style="width:7.5%"><col style="width:7.5%"></colgroup>
 <thead><tr id="hr"></tr></thead><tbody id="tb"></tbody></table></div>
 </div>
 <div id="p2" role="tabpanel" aria-labelledby="t2" hidden><div class="inv" id="iv"></div></div>
@@ -288,7 +297,7 @@ function fj(s){var m=String(s).match(/(\d{1,2})[:.](\d{2})/);return m?("0"+m[1])
 function build(rows){
  var H=rows[0].map(function(h){return h.replace(/^\uFEFF/,"").trim().toLowerCase()});
  function ci(x,ex){for(var i=0;i<H.length;i++)if(H[i]&&(ex?H[i]===x:H[i].indexOf(x)===0))return i;return-1}
- var C={no:ci("nomor surat"),jn:ci("surat masuk"),t:ci("tanggal surat"),th:ci("tahun"),a:ci("asal surat"),k:ci("kategori",1),i:ci("isi surat"),dk:ci("isi dispo kalakhar"),tm:ci("tgl masuk"),db:ci("isi dispo kabid"),ds:ci("isi dispo kasi"),tg:ci("ditugaskan"),p:ci("tanggal pelaksanaan"),se:ci("tanggal selesai"),jam:ci("jam",1),hr:ci("jumlah hari"),lok:ci("tempat"),l:ci("link surat"),z:ci("id zoom"),id:ci("id agenda",1),pt:ci("pelaksana tugas"),nd:ci("nota dinas"),dok:ci("dokumentasi")};
+ var C={no:ci("nomor surat"),jn:ci("surat masuk"),t:ci("tanggal surat"),th:ci("tahun"),a:ci("asal surat"),k:ci("kategori",1),i:ci("isi surat"),dk:ci("isi dispo kalakhar"),tm:ci("tgl masuk"),db:ci("isi dispo kabid"),ds:ci("isi dispo kasi"),tg:ci("ditugaskan"),p:ci("tanggal pelaksanaan"),se:ci("tanggal selesai"),jam:ci("jam",1),hr:ci("jumlah hari"),lok:ci("tempat"),l:ci("link surat"),z:ci("id zoom"),id:ci("id agenda",1),pt:ci("pelaksana tugas"),nd:ci("nota dinas"),dok:ci("dokumentasi"),fa:ci("folder acara")};
  function g(r,k){var i=C[k];return i<0||r[i]==null?"":String(r[i]).replace(/\u200b/g,"").trim()}
  var out=[],last={};
  for(var n=1;n<rows.length;n++){
@@ -296,7 +305,7 @@ function build(rows){
   if(!a&&!ps&&!no)continue;
   var th=g(r,"th"),p=pdate(g(r,"p"),th),se=pdate(g(r,"se"),th),hr=Math.max(1,parseInt(g(r,"hr"),10)||1),ds=[],q;
   if(p){var ln=hr;if(se&&se>p)ln=Math.max(ln,Math.round((pd(se)-pd(p))/DAY)+1);ln=Math.min(ln,31);for(q=0;q<ln;q++)ds.push(addD(p,q))}
-  var rid=g(r,"id"),ptRaw=g(r,"pt"),nd=g(r,"nd"),dok=g(r,"dok");
+  var rid=g(r,"id"),ptRaw=g(r,"pt"),nd=g(r,"nd"),dok=g(r,"dok"),fa=g(r,"fa");
   var key=(a+"|"+ps).toLowerCase(),gp=last[key];
   if(gp&&(!no||no===gp.no)){
    ds.forEach(function(x){if(gp.dates.indexOf(x)<0)gp.dates.push(x)});
@@ -305,12 +314,13 @@ function build(rows){
    if(!gp.pt.length&&ptRaw)gp.pt=parseNames(ptRaw);
    if(!gp.nd&&nd)gp.nd=nd;
    if(!gp.dok&&dok)gp.dok=dok;
+   if(!gp.fa&&fa)gp.fa=fa;
    continue}
   var j=/keluar/i.test(g(r,"jn"))?"keluar":"masuk",lok=g(r,"lok"),z=g(r,"z"),dis=parseNames(g(r,"tg"));
   if(/^https?:/i.test(lok))lok="Daring";
   else if(/zoom|online/i.test(lok)&&!/^daring/i.test(lok))lok="Daring \u00b7 "+lok;
   else if(!lok&&z&&z!=="-")lok="Daring";
-  var o={j:j,k:tc(g(r,"k")),a:a,no:no,t:pdate(g(r,"tm"),th)||pdate(g(r,"t"),th),i:ps,jam:fj(g(r,"jam")),lok:lok,dis:dis,ds:g(r,"ds"),dk:g(r,"dk"),db:g(r,"db"),l:g(r,"l"),dates:ds,z:(z&&z!=="-")?z.replace(/\s+/g,""):"",ids:rid?[rid]:[],pt:parseNames(ptRaw),nd:nd,dok:dok};
+  var o={j:j,k:tc(g(r,"k")),a:a,no:no,t:pdate(g(r,"tm"),th)||pdate(g(r,"t"),th),i:ps,jam:fj(g(r,"jam")),lok:lok,dis:dis,ds:g(r,"ds"),dk:g(r,"dk"),db:g(r,"db"),l:g(r,"l"),dates:ds,z:(z&&z!=="-")?z.replace(/\s+/g,""):"",ids:rid?[rid]:[],pt:parseNames(ptRaw),nd:nd,dok:dok,fa:fa};
   last[key]=o;out.push(o)}
  out.forEach(function(o){o.dates.sort();o.p=o.dates[0]||"";o.hr=o.dates.length||1;o.pa=o.ds?[{n:"",x:o.ds}]:[];o.mt=o.j==="masuk"&&!o.dis.length&&!o.dk&&!o.db&&!o.ds});
  return out}
@@ -386,7 +396,7 @@ function pelChips(r){
  var df=diffPel(r);
  return r.pt.map(function(n){var w=df&&r.dis.indexOf(n)<0;return'<span class="chip'+(w?" w":"")+'">'+esc(n)+'</span>'}).join("")+(df?'<span class="diff" title="Berbeda dari yang ditugaskan">\u2260</span>':"");
 }
-function icoBtn(u,lbl){u=safe(u);return u?'<a class="ic" href="'+esc(u)+'" target="_blank" rel="noopener noreferrer" title="Buka '+esc(lbl)+'" aria-label="Buka '+esc(lbl)+'">\u2713</a>':'<span class="mut">\u2014</span>'}
+function icoBtn(u,lbl){u=safe(u);return u?'<a class="ic" href="'+esc(u)+'" target="_blank" rel="noopener noreferrer" title="Buka '+esc(lbl)+'" aria-label="Buka '+esc(lbl)+'">Buka</a>':'<span class="mut">\u2014</span>'}
 function btn(r,k,lbl){var u=safe(r[k||"l"]);return u?'<a class="open" href="'+esc(u)+'" target="_blank" rel="noopener noreferrer">'+(lbl||"Buka surat")+'</a>':'<span class="mut">Belum ada link</span>'}
 function renderAll(){
  var rows=filt($("fb").value),k=st.key,d=st.dir;
@@ -485,6 +495,7 @@ function openEv(i,el){
  '<dt>Pelaksana tugas</dt><dd>'+pelChips(f)+(diffPel(f)?' <span class="mut">(berbeda dari disposisi)</span>':'')+'</dd>'+
  '<dt>Nota dinas</dt><dd>'+btn(f,"nd","Buka nota dinas")+'</dd>'+
  '<dt>Dokumentasi</dt><dd>'+btn(f,"dok","Buka dokumentasi")+'</dd>'+
+ (safe(f.fa)?'<dt>Folder acara</dt><dd>'+btn(f,"fa","Buka folder acara")+'</dd>':'')+
  '</dl><div style="margin:12px 0"><button class="btn-pri" id="b-isi" type="button">Isi / Ubah Laporan Acara</button></div><dl><dt>Surat terkait ('+e.n+')</dt><dd><span style="display:flex;flex-direction:column;gap:6px">'+e.rows.map(function(r){return'<button type="button" class="card" data-r="'+DATA.indexOf(r)+'" style="cursor:pointer;text-align:left;font:inherit;color:inherit;width:100%"><span class="mono">'+esc(r.no)+'</span> \u00b7 '+esc(r.a)+'<br>'+esc(r.i)+'</button>'}).join("")+'</span></dd></dl>';
  $("b-isi").onclick=function(){openForm(f,e,true,function(){openEv(i,el)})};
  $("ov").classList.add("on");$("cx").focus();$("cx").onclick=close}
@@ -637,14 +648,52 @@ function open(i,el){
  '<dt>Pelaksana tugas</dt><dd>'+pelChips(r)+(diffPel(r)?' <span class="mut">(berbeda dari disposisi)</span>':'')+'</dd>'+
  '<dt>Nota dinas</dt><dd>'+btn(r,"nd","Buka nota dinas")+'</dd>'+
  '<dt>Dokumentasi</dt><dd>'+btn(r,"dok","Buka dokumentasi")+'</dd></dl>'+
+ (safe(r.fa)?'<dl style="margin-top:0"><dt>Folder acara</dt><dd>'+btn(r,"fa","Buka folder acara")+'</dd></dl>':'')+
  '<div style="margin-top:12px"><button class="btn-pri" id="b-isi" type="button">Isi / Ubah Laporan</button></div>';
  $("b-isi").onclick=function(){openForm(r,r.ev,false,function(){open(i,el)})};
  $("ov").classList.add("on");$("cx").focus();
  $("cx").onclick=close;
 }
+function fmtSize(b){return b<1048576?Math.round(b/1024)+" KB":(b/1048576).toFixed(1).replace(".",",")+" MB"}
+function readB64(file){
+ return new Promise(function(res,rej){
+  var fr=new FileReader();
+  fr.onload=function(){var s=String(fr.result||"");var i=s.indexOf(",");res(i>=0?s.slice(i+1):s)};
+  fr.onerror=function(){rej(new Error("Gagal membaca berkas "+file.name))};
+  fr.readAsDataURL(file);
+ });
+}
+function prepImage(file){
+ return new Promise(function(res,rej){
+  var url=URL.createObjectURL(file),img=new Image();
+  img.onload=function(){
+   try{
+    URL.revokeObjectURL(url);
+    var w=img.naturalWidth||img.width,h=img.naturalHeight||img.height,mx=1600;
+    if(w>mx||h>mx){if(w>=h){h=Math.round(h*mx/w);w=mx}else{w=Math.round(w*mx/h);h=mx}}
+    var cv=document.createElement("canvas");cv.width=w;cv.height=h;
+    cv.getContext("2d").drawImage(img,0,0,w,h);
+    var du=cv.toDataURL("image/jpeg",0.82),b64=du.split(",")[1]||"";
+    var base=file.name.replace(/\.[^.]+$/,"")||"foto";
+    res({name:base+".jpg",mime:"image/jpeg",b64:b64});
+   }catch(err){rej(err)}
+  };
+  img.onerror=function(){
+   URL.revokeObjectURL(url);
+   if(file.size<=10485760){readB64(file).then(function(b64){res({name:file.name,mime:file.type||"image/jpeg",b64:b64})},rej)}
+   else rej(new Error("Format foto "+file.name+" tidak didukung atau terlalu besar."));
+  };
+  img.src=url;
+ });
+}
+function postApi(payload){
+ return fetch(APPS_SCRIPT_URL,{method:"POST",body:JSON.stringify(payload)})
+ .then(function(res){if(!res.ok)throw new Error("HTTP "+res.status);return res.json()})
+ .then(function(d){if(!d||!d.ok)throw new Error((d&&d.error)||"Gagal memproses permintaan.");return d});
+}
 function openForm(r,ev,fromEv,onBack){
  if(!APPS_SCRIPT_URL){
-  $("pn").innerHTML='<button class="tbtn cl" id="cx" type="button" style="color:var(--pri)">Tutup \u2715</button><h2 id="pt">Laporan Belum Aktif</h2><div class="fm-msg err">URL Apps Script belum dipasang di <code>index.html</code>. Pasang Apps Script terlebih dahulu lalu tempel URL-nya ke variabel <code>APPS_SCRIPT_URL</code>.</div><div class="fm-act" style="margin-top:12px"><button class="tbtn" id="b-bk" type="button" style="color:var(--pri)">\u2190 Kembali</button></div>';
+  $("pn").innerHTML='<button class="tbtn cl" id="cx" type="button" style="color:var(--pri)">Tutup \u2715</button><h2 id="pt">Laporan Belum Aktif</h2><div class="fm-msg err">URL Apps Script belum dipasang di <code>index.html</code>.</div><div class="fm-act" style="margin-top:12px"><button class="tbtn" id="b-bk" type="button" style="color:var(--pri)">\u2190 Kembali</button></div>';
   $("cx").onclick=close;$("b-bk").onclick=onBack;$("b-bk").focus();return;
  }
  var list=PERSONEL.slice();
@@ -655,6 +704,7 @@ function openForm(r,ev,fromEv,onBack){
  var savedPin=sessionStorage.getItem("ag_pin")||"";
  var opts='<option value="">\u2014 Pilih nama Anda \u2014</option>'+list.map(function(n){return'<option value="'+esc(n)+'"'+(n===savedActor?' selected':'')+'>'+esc(n)+'</option>'}).join("");
  var chks=list.map(function(n){return'<label><input type="checkbox" name="pt" value="'+esc(n)+'"'+(initPt.indexOf(n)>=0?' checked':'')+'> '+esc(n)+'</label>'}).join("");
+ var ndFile=null,dokFiles=[];
  $("pn").innerHTML='<button class="tbtn cl" id="cx" type="button" style="color:var(--pri)">Tutup \u2715</button>'+
  '<h2 id="pt">Isi / Ubah Laporan</h2><div class="mut" style="font-size:12px;margin-bottom:6px">'+esc(r.i)+'</div>'+
  '<form class="fm" id="lfm" onsubmit="return false">'+
@@ -662,32 +712,93 @@ function openForm(r,ev,fromEv,onBack){
  '<label class="fl">PIN bersama *<input type="password" id="f-pin" inputmode="numeric" value="'+esc(savedPin)+'" placeholder="Masukkan PIN" required></label>'+
  '<div class="fl" style="font-size:12px;color:var(--mut)">Pelaksana tugas yang berangkat'+(!r.pt.length&&r.dis.length?' (otomatis dari Disposisi, silakan sesuaikan)':'')+'<div class="chklist" id="f-pt">'+chks+'</div></div>'+
  '<label class="fl">Nama tambahan lain (opsional, pisah koma)<input type="text" id="f-ptx" placeholder="Jika belum ada di daftar"></label>'+
- '<label class="fl">Tautan Nota Dinas (opsional)<input type="url" id="f-nd" value="'+esc(r.nd||"")+'" placeholder="https://drive.google.com/..."></label>'+
- '<label class="fl">Tautan Dokumentasi (opsional)<input type="url" id="f-dok" value="'+esc(r.dok||"")+'" placeholder="https://drive.google.com/..."></label>'+
+ '<div class="fl" style="font-size:12px;color:var(--mut)">Nota Dinas (1 PDF, maks 10 MB)'+(safe(r.nd)?' · <a href="'+esc(safe(r.nd))+'" target="_blank" rel="noopener noreferrer">Lihat yang ada</a> (upload baru menggantikan PDF lama)':'')+
+ '<label class="dz" id="dz-nd">Seret PDF ke sini atau klik untuk memilih<input type="file" id="in-nd" accept="application/pdf,.pdf"></label><div class="flist" id="fl-nd"></div></div>'+
+ '<div class="fl" style="font-size:12px;color:var(--mut)">Dokumentasi (maks 5 foto, otomatis dikecilkan)'+(safe(r.dok)?' · <a href="'+esc(safe(r.dok))+'" target="_blank" rel="noopener noreferrer">Lihat yang ada</a>':'')+
+ '<label class="dz" id="dz-dok">Seret hingga 5 foto ke sini atau klik / kamera<input type="file" id="in-dok" accept="image/*" multiple></label><div class="flist" id="fl-dok"></div></div>'+
  (multi?'<label style="display:flex;align-items:center;gap:6px;font-size:12.5px;cursor:pointer"><input type="checkbox" id="f-all"'+(fromEv?' checked':'')+'> Terapkan untuk semua '+ev.rows.length+' surat dalam acara ini</label>':'')+
  '<div id="f-msg"></div>'+
  '<div class="fm-act"><button class="btn-pri" id="f-sv" type="submit">Simpan</button><button class="tbtn" id="b-bk" type="button" style="color:var(--pri)">Batal</button></div></form>';
  $("cx").onclick=close;$("b-bk").onclick=onBack;$("f-act").focus();
- $("lfm").onsubmit=function(){
-  var act=$("f-act").value.trim(),pin=$("f-pin").value.trim(),nd=$("f-nd").value.trim(),dok=$("f-dok").value.trim(),msg=$("f-msg"),btnSv=$("f-sv");
+
+ function drawFiles(){
+  $("fl-nd").innerHTML=ndFile?'<div class="fitem"><span>'+esc(ndFile.name)+' ('+fmtSize(ndFile.size)+')</span><button type="button" class="fdel" data-del="nd" aria-label="Hapus">\u2715</button></div>':"";
+  $("fl-dok").innerHTML=dokFiles.map(function(f,idx){return'<div class="fitem"><span>'+esc(f.name)+' ('+fmtSize(f.size)+')</span><button type="button" class="fdel" data-del="'+idx+'" aria-label="Hapus">\u2715</button></div>'}).join("");
+ }
+ function addNd(files){
+  var f=files&&files[0];if(!f)return;
+  if(!/\.pdf$/i.test(f.name)&&f.type!=="application/pdf"){$("f-msg").innerHTML='<div class="fm-msg err">Nota Dinas harus berupa berkas PDF.</div>';return}
+  if(f.size>10485760){$("f-msg").innerHTML='<div class="fm-msg err">Ukuran PDF melebihi 10 MB ('+fmtSize(f.size)+').</div>';return}
+  $("f-msg").innerHTML="";ndFile=f;drawFiles();
+ }
+ function addDok(files){
+  if(!files||!files.length)return;
+  $("f-msg").innerHTML="";
+  [].slice.call(files).forEach(function(f){
+   if(dokFiles.length>=5){$("f-msg").innerHTML='<div class="fm-msg err">Maksimal 5 foto dalam sekali unggah.</div>';return}
+   if(f.type&&f.type.indexOf("image/")!==0){$("f-msg").innerHTML='<div class="fm-msg err">Berkas '+esc(f.name)+' bukan gambar.</div>';return}
+   dokFiles.push(f);
+  });
+  drawFiles();
+ }
+ function bindDz(el,onDrop){
+  ["dragenter","dragover"].forEach(function(evn){el.addEventListener(evn,function(e){e.preventDefault();el.classList.add("ov2")})});
+  ["dragleave","drop"].forEach(function(evn){el.addEventListener(evn,function(e){e.preventDefault();el.classList.remove("ov2")})});
+  el.addEventListener("drop",function(e){if(e.dataTransfer&&e.dataTransfer.files)onDrop(e.dataTransfer.files)});
+ }
+ bindDz($("dz-nd"),addNd);bindDz($("dz-dok"),addDok);
+ $("in-nd").onchange=function(){addNd(this.files);this.value=""};
+ $("in-dok").onchange=function(){addDok(this.files);this.value=""};
+ $("fl-nd").onclick=function(e){if(e.target.dataset.del==="nd"){ndFile=null;drawFiles()}};
+ $("fl-dok").onclick=function(e){var i=e.target.dataset.del;if(i!=null){dokFiles.splice(+i,1);drawFiles()}};
+
+ $("lfm").onsubmit=async function(){
+  var act=$("f-act").value.trim(),pin=$("f-pin").value.trim(),msg=$("f-msg"),btnSv=$("f-sv"),btnBk=$("b-bk");
   if(!act){msg.innerHTML='<div class="fm-msg err">Pilih nama pengisi terlebih dahulu.</div>';return}
   if(!pin){msg.innerHTML='<div class="fm-msg err">Masukkan PIN terlebih dahulu.</div>';return}
-  if((nd&&!safe(nd))||(dok&&!safe(dok))){msg.innerHTML='<div class="fm-msg err">Tautan harus diawali http:// atau https://</div>';return}
   var pts=[].slice.call($("f-pt").querySelectorAll("input:checked")).map(function(x){return x.value});
   parseNames($("f-ptx").value).forEach(function(n){if(pts.indexOf(n)<0)pts.push(n)});
   var targetRows=(multi&&$("f-all")&&$("f-all").checked)?ev.rows:[r];
   var ids=[];targetRows.forEach(function(x){x.ids.forEach(function(id){if(id&&ids.indexOf(id)<0)ids.push(id)})});
-  if(!ids.length){msg.innerHTML='<div class="fm-msg err">Baris ini belum memiliki ID Agenda di Sheet. Muat ulang halaman atau jalankan setup ID di Apps Script.</div>';return}
-  btnSv.disabled=true;btnSv.textContent="Menyimpan\u2026";msg.innerHTML="";
-  fetch(APPS_SCRIPT_URL,{method:"POST",body:JSON.stringify({action:"save",pin:pin,actor:act,ids:ids,pt:pts.join(", "),nd:nd,dok:dok})})
-  .then(function(res){if(!res.ok)throw new Error("HTTP "+res.status);return res.json()})
-  .then(function(d){
-   if(!d||!d.ok)throw new Error((d&&d.error)||"Gagal menyimpan ke Sheet.");
+  if(!ids.length){msg.innerHTML='<div class="fm-msg err">Baris ini belum memiliki ID Agenda di Sheet. Muat ulang halaman terlebih dahulu.</div>';return}
+
+  var totalSteps=1+(ndFile?1:0)+dokFiles.length,step=0;
+  function setProg(txt){
+   var pct=Math.round(step/totalSteps*100);
+   msg.innerHTML='<div class="fm-msg ok">'+esc(txt)+'<div class="prog"><b style="width:'+pct+'%"></b></div></div>';
+  }
+  btnSv.disabled=true;btnBk.disabled=true;btnSv.textContent="Menyimpan\u2026";
+  try{
+   setProg("Menyimpan pelaksana tugas"+(totalSteps>1?" & menyiapkan folder\u2026":"\u2026"));
+   var prep=await postApi({action:"save",pin:pin,actor:act,ids:ids,pt:pts.join(", "),eventDate:r.p||r.t||"",prepareFolder:totalSteps>1});
    sessionStorage.setItem("ag_actor",act);sessionStorage.setItem("ag_pin",pin);
-   DATA.forEach(function(x){if(x.ids.some(function(id){return ids.indexOf(id)>=0})){x.pt=pts.slice();x.nd=nd;x.dok=dok;x.hs=makeHs(x)}});
+   DATA.forEach(function(x){if(x.ids.some(function(id){return ids.indexOf(id)>=0})){x.pt=pts.slice();if(prep.folderUrl)x.fa=prep.folderUrl;x.hs=makeHs(x)}});
+   step++;
+
+   if(ndFile){
+    setProg("Mengunggah Nota Dinas ("+ndFile.name+")\u2026");
+    var ndB64=await readB64(ndFile);
+    var resNd=await postApi({action:"upload",pin:pin,actor:act,ids:ids,folderId:prep.folderId,kind:"nd",fileName:ndFile.name,mimeType:"application/pdf",base64:ndB64});
+    DATA.forEach(function(x){if(x.ids.some(function(id){return ids.indexOf(id)>=0})){x.nd=resNd.subUrl;if(resNd.folderUrl)x.fa=resNd.folderUrl;x.hs=makeHs(x)}});
+    ndFile=null;drawFiles();step++;
+   }
+
+   var dokTotal=dokFiles.length,dokIdx=0;
+   while(dokFiles.length){
+    dokIdx++;var curF=dokFiles[0];
+    setProg("Mengunggah foto "+dokIdx+" dari "+dokTotal+" ("+curF.name+")\u2026");
+    var img=await prepImage(curF);
+    var resDok=await postApi({action:"upload",pin:pin,actor:act,ids:ids,folderId:prep.folderId,kind:"dok",fileName:img.name,mimeType:img.mime,base64:img.b64});
+    DATA.forEach(function(x){if(x.ids.some(function(id){return ids.indexOf(id)>=0})){x.dok=resDok.subUrl;if(resDok.folderUrl)x.fa=resDok.folderUrl;x.hs=makeHs(x)}});
+    dokFiles.shift();drawFiles();step++;
+   }
+
    mkEvents();render();onBack();
-  })
-  .catch(function(e){btnSv.disabled=false;btnSv.textContent="Simpan";msg.innerHTML='<div class="fm-msg err">'+esc(e.message||e)+'</div>'});
+  }catch(e){
+   mkEvents();render();
+   btnSv.disabled=false;btnBk.disabled=false;btnSv.textContent="Simpan";
+   msg.innerHTML='<div class="fm-msg err">'+esc(e.message||e)+'</div>';
+  }
  };
 }
 function close(){$("ov").classList.remove("on");if(last&&last.focus)last.focus()}
