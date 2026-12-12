@@ -707,7 +707,7 @@ function openForm(r,ev,fromEv,onBack){
  var ndFile=null,dokFiles=[];
  $("pn").innerHTML='<button class="tbtn cl" id="cx" type="button" style="color:var(--pri)">Tutup \u2715</button>'+
  '<h2 id="pt">Isi / Ubah Laporan</h2><div class="mut" style="font-size:12px;margin-bottom:6px">'+esc(r.i)+'</div>'+
- '<form class="fm" id="lfm" onsubmit="return false">'+
+ '<div class="fm" id="lfm">'+
  '<label class="fl">Nama pengisi *<select id="f-act" required>'+opts+'</select></label>'+
  '<label class="fl">PIN bersama *<input type="password" id="f-pin" inputmode="numeric" value="'+esc(savedPin)+'" placeholder="Masukkan PIN" required></label>'+
  '<div class="fl"><span>Pelaksana tugas yang berangkat'+(!r.pt.length&&r.dis.length?' (otomatis dari Disposisi, silakan sesuaikan)':'')+'</span><div class="chklist" id="f-pt">'+chks+'</div></div>'+
@@ -718,7 +718,7 @@ function openForm(r,ev,fromEv,onBack){
  '<label class="dz" id="dz-dok">Seret hingga 5 foto ke sini atau klik / kamera<input type="file" id="in-dok" accept="image/*" multiple></label><div class="flist" id="fl-dok"></div></div>'+
  (multi?'<label style="display:flex;align-items:center;gap:6px;font-size:12.5px;cursor:pointer"><input type="checkbox" id="f-all"'+(fromEv?' checked':'')+'> Terapkan untuk semua '+ev.rows.length+' surat dalam acara ini</label>':'')+
  '<div id="f-msg"></div>'+
- '<div class="fm-act"><button class="btn-pri" id="f-sv" type="submit">Simpan</button><button class="tbtn" id="b-bk" type="button" style="color:var(--pri)">Batal</button></div></form>';
+ '<div class="fm-act"><button class="btn-pri" id="f-sv" type="button">Simpan</button><button class="tbtn" id="b-bk" type="button" style="color:var(--pri)">Batal</button><span class="mut" style="font-size:11px;margin-left:auto">v2.2</span></div></div>';
  $("cx").onclick=close;$("b-bk").onclick=onBack;$("f-act").focus();
 
  function drawFiles(){
@@ -752,7 +752,7 @@ function openForm(r,ev,fromEv,onBack){
  $("fl-nd").onclick=function(e){if(e.target.dataset.del==="nd"){ndFile=null;drawFiles()}};
  $("fl-dok").onclick=function(e){var i=e.target.dataset.del;if(i!=null){dokFiles.splice(+i,1);drawFiles()}};
 
- $("lfm").onsubmit=async function(){
+ $("f-sv").onclick=async function(){
   var act=$("f-act").value.trim(),pin=$("f-pin").value.trim(),msg=$("f-msg"),btnSv=$("f-sv"),btnBk=$("b-bk");
   if(!act){msg.innerHTML='<div class="fm-msg err">Pilih nama pengisi terlebih dahulu.</div>';return}
   if(!pin){msg.innerHTML='<div class="fm-msg err">Masukkan PIN terlebih dahulu.</div>';return}
@@ -771,6 +771,7 @@ function openForm(r,ev,fromEv,onBack){
   try{
    setProg("Menyimpan pelaksana tugas"+(totalSteps>1?" & menyiapkan folder\u2026":"\u2026"));
    var prep=await postApi({action:"save",pin:pin,actor:act,ids:ids,pt:pts.join(", "),eventDate:r.p||r.t||"",prepareFolder:totalSteps>1});
+   if(totalSteps>1&&!prep.folderId)throw new Error("Apps Script belum mengembalikan folderId. Pastikan kode Apps Script Tahap 2 sudah di-Deploy ulang sebagai New version.");
    sessionStorage.setItem("ag_actor",act);sessionStorage.setItem("ag_pin",pin);
    DATA.forEach(function(x){if(x.ids.some(function(id){return ids.indexOf(id)>=0})){x.pt=pts.slice();if(prep.folderUrl)x.fa=prep.folderUrl;x.hs=makeHs(x)}});
    step++;
@@ -793,7 +794,8 @@ function openForm(r,ev,fromEv,onBack){
     dokFiles.shift();drawFiles();step++;
    }
 
-   mkEvents();render();onBack();
+   setProg("Berhasil disimpan dan diunggah!");
+   mkEvents();render();setTimeout(onBack,700);
   }catch(e){
    mkEvents();render();
    btnSv.disabled=false;btnBk.disabled=false;btnSv.textContent="Simpan";
